@@ -818,7 +818,7 @@ addEventListener('hashchange',route);route();
 // partager l'appli
 {const URL_APP='https://ecko65.github.io/Mes-poches/';
  $('shb').onclick=async()=>{const m=$('shm');
-  const data={title:'Moneo',text:"Moneo, une petite appli pour gérer son budget, ses objectifs et son patrimoine. Ouvre le lien dans Safari, puis Partager → « Sur l'écran d'accueil ».",url:URL_APP};
+  const data={title:'Moneo',text:"Moneo, une petite appli pour gérer son budget, ses objectifs et son patrimoine. Ouvre le lien sur ton téléphone : une bulle t'explique comment l'ajouter à ton écran d'accueil.",url:URL_APP};
   try{if(navigator.share){await navigator.share(data);m.textContent='';return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(URL_APP);m.textContent='Lien copié : '+URL_APP}catch(e){m.textContent='Lien à envoyer : '+URL_APP}};}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.self===window.top&&!window.claude)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
