@@ -1,4 +1,4 @@
-# Monéo
+# Moneo
 
 Petite appli de budget personnel : poches du mois, objectifs, projection d'investissement, patrimoine et lexique.
 
