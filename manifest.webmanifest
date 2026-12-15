@@ -1,6 +1,6 @@
 {
- "name": "Mes poches du mois",
- "short_name": "Mes poches",
+ "name": "Lingot",
+ "short_name": "Lingot",
  "description": "Budget, objectifs, investissement et patrimoine, au même endroit.",
  "lang": "fr",
  "start_url": "./#budget",
