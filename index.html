@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lingot</title>
+<title>Monéo</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b0907">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Lingot">
+<meta name="apple-mobile-web-app-title" content="Monéo">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Une micro-application de budget personnel : on entre son revenu du mois et on le répartit dans des poches (courses, vacances, cadeaux, petits plaisirs, épargne, investissement) avec des curseurs colorés. Un onglet d'objectifs datés (voyage, apport) calcule l'épargne mensuelle nécessaire et suit leur progression. Un onglet patrimoine additionne comptes, matelas de sécurité, placements, immobilier, biens et crédits pour donner le patrimoine net, avec une courbe de son évolution mois par mois. Un parcours en quatre étapes guide les débutants (budget, matelas de six mois de salaire, objectifs, investissement) et un lexique explique chaque mot avec un exemple. Un graphique en anneau montre la répartition ; un second onglet projette le versement mensuel investi sur un PEA sur 20 ans, en courbe brute et nette des prélèvements sociaux et de l'inflation. Chaque personne qui ouvre la page a son propre budget privé. Style application mobile moderne, sombre avec un dégradé or et noir, titres à empattements, cartes arrondies, transitions douces entre onglets, comme une app bancaire ou une méthode des enveloppes.">
@@ -777,20 +777,20 @@ addEventListener('hashchange',route);route();
  const msg=t=>{$('bkmsg').textContent=t};let pend=null;
  $('bkexp').onclick=async()=>{
   const data={app:'mes-poches',v:1,date:new Date().toISOString(),S,P,G,A,H};
-  const name='lingot-'+new Date().toISOString().slice(0,10)+'.json';
+  const name='moneo-'+new Date().toISOString().slice(0,10)+'.json';
   const json=JSON.stringify(data,null,1);
   if(window.claude?.use){const dl=await window.claude.use('downloads').catch(()=>null);
    if(dl){try{await dl.save({filename:name,data:json});msg('Fichier enregistré : '+name)}catch(e){msg("L'enregistrement n'a pas eu lieu.")}return}}
   const blob=new Blob([json],{type:'application/json'});
   try{const f=new File([blob],name,{type:'application/json'});
-   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Lingot'});msg('Fichier prêt : '+name);return}}catch(e){if(e&&e.name==='AbortError')return}
+   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Monéo'});msg('Fichier prêt : '+name);return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg('Fichier enregistré : '+name)};
  $('bkimp').onclick=()=>$('bkfile').click();
  $('bkfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(d.app!=='mes-poches'||!Array.isArray(d.P))throw 0;pend=d;
    const dt=d.date?new Date(d.date).toLocaleDateString('fr-FR'):'?';
    $('bkct').textContent=`Fichier du ${dt} : ${d.P.length} poches, ${(d.G||[]).length} objectifs, ${(d.A||[]).length} lignes de patrimoine. Remplacer les données actuelles ?`;$('bkc').hidden=false;msg('')}
-  catch(err){msg("Ce fichier n'est pas une sauvegarde de Lingot.")}};
+  catch(err){msg("Ce fichier n'est pas une sauvegarde de Monéo.")}};
  $('bkno').onclick=()=>{pend=null;$('bkc').hidden=true};
  $('bkok').onclick=()=>{const d=pend;if(!d)return;pend=null;$('bkc').hidden=true;snap();
   const old=[...P,...G,...A,...H].map(x=>x.id);
