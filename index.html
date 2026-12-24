@@ -342,6 +342,17 @@ button:active{transform:scale(.97)}
  <input id="lq" type="search" placeholder="Chercher un mot : PEA, matelas, inflation…" aria-label="Chercher dans le lexique">
  <div id="ll"></div>
  <p class="hint">Chaque mot répond à trois questions : ce que c'est, à quoi ça sert, et un exemple chiffré. Taux et règles fiscales de 2026, à vérifier s'ils changent.</p>
+<section class="pk" id="ai" style="margin-top:24px;padding:22px">
+ <h2 style="margin:0 0 4px;font-family:var(--serif);font-weight:400;font-size:24px">Demander à une IA</h2>
+ <p class="hint" style="margin:0 0 12px">Une question sur vos finances ? Moneo prépare un résumé de vos chiffres (budget, objectifs, patrimoine, investissement) et l'ouvre dans l'IA de votre choix. Votre nom n'y figure pas.</p>
+ <textarea id="aiq" rows="2" placeholder="Votre question (facultatif) : puis-je me permettre un voyage cet été ?" aria-label="Votre question" style="width:100%;resize:vertical;min-height:64px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--track);color:var(--ink);font:inherit;font-size:16px"></textarea>
+ <div class="aib" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">
+  <button class="gbtn" data-ai="claude">Claude</button><button class="gbtn" data-ai="chatgpt">ChatGPT</button><button class="gbtn" data-ai="lechat">Le Chat</button>
+ </div>
+ <button class="aadd" id="aicp" style="margin-top:8px">ou copier mon résumé</button>
+ <p class="hint" id="aim" style="margin:6px 0 0" aria-live="polite"></p>
+ <p class="hint" style="margin:8px 0 0;font-size:12.5px">Il faut un compte (gratuit) chez l'IA choisie. Le résumé est aussi copié : s'il n'apparaît pas tout seul, il suffit de le coller.</p>
+</section>
 <section class="pk" id="shr" style="margin-top:24px;text-align:center;padding:22px">
  <h2 style="margin:0 0 4px;font-family:var(--serif);font-weight:400;font-size:24px">Partager Moneo</h2>
  <p class="hint" style="margin:0 auto 14px;max-width:420px">Envoyez l'appli à un proche. Chacun garde ses propres chiffres : personne ne voit ceux des autres.</p>
@@ -829,6 +840,29 @@ document.addEventListener('focusin',e=>{const t=e.target;if(!t.matches?.('input[
  t.dataset.prev=t.value;t.dataset.ph=t.placeholder||'';t.placeholder=t.value;t.value=''});
 document.addEventListener('focusout',e=>{const t=e.target;if(!t.matches?.('input[type=number]')||t.dataset.prev==null)return;
  if(t.value==='')t.value=t.dataset.prev;t.placeholder=t.dataset.ph;delete t.dataset.prev;delete t.dataset.ph});
+
+// demander à une IA
+{const n0=v=>Math.round(+v||0).toLocaleString('fr-FR')+' €';
+ function resume(){const L=[],inc=+S.income||0,tot=P.reduce((t,p)=>t+eff(p),0);
+  L.push('Voici ma situation financière, tirée de mon appli de budget Moneo (montants mensuels pour le budget).');
+  L.push(`\nBUDGET — revenu net : ${n0(inc)} / mois ; réparti : ${n0(tot)} ; reste à répartir : ${n0(inc-tot)}.`);
+  [...P].sort((a,b)=>a.order-b.order).forEach(p=>L.push(`- ${p.name||'Poche'} : ${n0(eff(p))}${p.half?' (ma moitié d\'une dépense à deux)':''}${p.inv?' [investissement]':p.save?' [épargne]':''}`));
+  if(G.length){L.push('\nOBJECTIFS');G.forEach(g=>L.push(`- ${g.name||'Objectif'} : ${n0(g.saved)} sur ${n0(g.target)}${g.due?', pour '+g.due:''}, il faut environ ${n0(need(g))} / mois`))}
+  let brut=0,dette=0;const C=CATS.map(([k,n])=>{const v=catSum(k);if(k==='dette')dette+=v;else brut+=v;return v?`- ${n} : ${n0(v)}`:''}).filter(Boolean);
+  if(C.length){L.push('\nPATRIMOINE');L.push(...C);L.push(`Patrimoine net : ${n0(brut-dette)}`)}
+  L.push(`\nINVESTISSEMENT — ${n0(monthly())} / mois, PEA actuel ${n0(S.start)}, hypothèse ${S.ret} % / an sur ${S.yrs} ans, inflation ${S.infl} %.`);
+  const q=$('aiq').value.trim();
+  L.push('\n'+(q?'Ma question : '+q:"Peux-tu m'aider à y voir clair : ce qui va bien, ce qui pourrait être amélioré, et par quoi commencer ?"));
+  L.push("Réponds en français, simplement, comme à quelqu'un qui débute. Je vis en France.");
+  return L.join('\n')}
+ const URLS={claude:'https://claude.ai/new?q=',chatgpt:'https://chatgpt.com/?q=',lechat:'https://chat.mistral.ai/chat?q='};
+ const NAMES={claude:'Claude',chatgpt:'ChatGPT',lechat:'Le Chat'};
+ async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){return false}}
+ document.querySelector('#ai .aib').addEventListener('click',async e=>{const b=e.target.closest('[data-ai]');if(!b)return;
+  const t=resume(),k=b.dataset.ai,win=window.open(URLS[k]+encodeURIComponent(t),'_blank','noopener');
+  const ok=await copy(t);$('aim').textContent=(win===null&&!ok)?'':`${NAMES[k]} s'ouvre avec votre résumé.${ok?' Il est aussi copié, au cas où.':''}`;
+  if(win===null&&!window.open)location.href=URLS[k]+encodeURIComponent(t)});
+ $('aicp').onclick=async()=>{const ok=await copy(resume());$('aim').textContent=ok?'Résumé copié : collez-le dans l\'IA de votre choix.':"La copie n'a pas marché sur cet appareil."};}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.self===window.top&&!window.claude)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 
