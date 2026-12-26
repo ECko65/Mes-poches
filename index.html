@@ -894,6 +894,8 @@ document.addEventListener('focusout',e=>{const t=e.target;if(!t.matches?.('input
   const ok=await copy(t);$('aim').textContent=(win===null&&!ok)?'':`${NAMES[k]} s'ouvre avec votre résumé.${ok?' Il est aussi copié, au cas où.':''}`;
   if(win===null&&!window.open)location.href=URLS[k]+encodeURIComponent(t)});
  $('aicp').onclick=async()=>{const ok=await copy(resume());$('aim').textContent=ok?'Résumé copié : collez-le dans l\'IA de votre choix.':"La copie n'a pas marché sur cet appareil."};}
+// demande au téléphone de ne jamais effacer les données de Moneo pour faire de la place
+try{navigator.storage?.persist?.()}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.self===window.top&&!window.claude)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 
